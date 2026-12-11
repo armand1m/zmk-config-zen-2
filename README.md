@@ -10,6 +10,34 @@ If you are looking to dig deeper into ZMK and develop new functionality, it is r
 
 V2 PCBs were only used in the 3rd GB round (R3). To confirm which version you need, remove the bottom from the keyboard and look beside the Corne-ish Zen logo for a version number. Group Buy rounds 1 and 2 have V1 PCBs and R3 has V2 PCBs. (Also V2 PCBs have white power switches... V1 PCBs have black ones.)
 
+## My layout cheat sheet
+
+Builds firmware for both the Zen V1 and V2 (`corneish_zen_v1_*` / `corneish_zen_v2_*` files; flash the pair matching each keyboard).
+
+**Reaching layers**
+
+| Layer    | How                                                                  |
+| -------- | -------------------------------------------------------------------- |
+| NUMBERS  | hold right outer thumb, or hold Esc (left edge)                      |
+| SYMBOL   | hold right middle thumb                                              |
+| COMMANDS | hold both right thumbs (or Esc + right middle thumb)                 |
+| JIGGLER  | from COMMANDS tap C; tap C again to leave                            |
+
+**COMMANDS: Bluetooth (top row, right hand)**
+
+```
+  Y        U      I      O      P      Bksp
+ CLEAR    BT 0   BT 1   BT 2   BT 3   BT 4
+```
+
+The profile number follows your fingers left to right: index finger on U is BT 0. CLEAR forgets the pairing of the *current* profile.
+
+**Other COMMANDS keys:** zoom out / in on J / K, mute on M, media on thumbs (prev, next, vol-, vol+), bootloader in both bottom outer corners (each one resets the half it is on, for flashing without the reset button).
+
+**NUMBERS extras:** arrows on H J K L; undo, cut, copy, paste, redo on Z X C V B.
+
+**JIGGLER:** F turns the mouse jiggler on or off (2 px and back every 30 s). It keeps running after you leave the layer and keeps the keyboard awake while on.
+
 ## Resources
 
 - The [official ZMK Firmware GitHub](https://github.com/zmkfirmware/zmk) repository. View the keymaps for other boards and shields as a starting point for your keymap.

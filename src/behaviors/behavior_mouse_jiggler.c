@@ -3,6 +3,11 @@
  * pointer `distance` pixels right and, 50 ms later, back left, repeating every
  * `interval-ms`. The cursor ends where it started.
  *
+ * Movement is reported through Zephyr's input subsystem (the behavior is its
+ * own input device, picked up by a zmk,input-listener in the keymap). ZMK
+ * counts input events as activity, so the keyboard does not go to sleep while
+ * the jiggler is on.
+ *
  * SPDX-License-Identifier: MIT
  */
 
@@ -13,9 +18,10 @@
 #include <drivers/behavior.h>
 #include <zephyr/logging/log.h>
 
+#include <zephyr/input/input.h>
+#include <zephyr/dt-bindings/input/input-event-codes.h>
+
 #include <zmk/behavior.h>
-#include <zmk/hid.h>
-#include <zmk/endpoints.h>
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
@@ -33,10 +39,8 @@ struct behavior_mouse_jiggler_data {
     bool moved_out; /* pointer is currently displaced and must move back */
 };
 
-static void send_move(int16_t x) {
-    zmk_hid_mouse_movement_set(x, 0);
-    zmk_endpoints_send_mouse_report();
-    zmk_hid_mouse_movement_set(0, 0);
+static void send_move(const struct device *dev, int16_t x) {
+    input_report_rel(dev, INPUT_REL_X, x, true, K_FOREVER);
 }
 
 static void jiggle_work_handler(struct k_work *work) {
@@ -50,11 +54,11 @@ static void jiggle_work_handler(struct k_work *work) {
     }
 
     if (data->moved_out) {
-        send_move(-config->distance);
+        send_move(data->dev, -config->distance);
         data->moved_out = false;
         k_work_schedule(&data->work, K_MSEC(config->interval_ms));
     } else {
-        send_move(config->distance);
+        send_move(data->dev, config->distance);
         data->moved_out = true;
         k_work_schedule(&data->work, K_MSEC(RETURN_DELAY_MS));
     }
@@ -76,7 +80,7 @@ static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
         LOG_INF("Mouse jiggler off");
         k_work_cancel_delayable(&data->work);
         if (data->moved_out) {
-            send_move(-config->distance);
+            send_move(dev, -config->distance);
             data->moved_out = false;
         }
     }

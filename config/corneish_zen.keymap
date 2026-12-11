@@ -2,6 +2,12 @@
 #include <dt-bindings/zmk/keys.h>
 #include <dt-bindings/zmk/bt.h>
 
+#define DEFAULT  0
+#define NUMBERS  1
+#define SYMBOL   2
+#define COMMANDS 3
+#define JIGGLER  4
+
 / {
   chosen {
     zmk,matrix_transform = &default_transform;
@@ -14,10 +20,9 @@
         behaviors {
             hm: homerow_mods {
                 compatible = "zmk,behavior-hold-tap";
-                label = "HOMEROW_MODS";
                 #binding-cells = <2>;
                 tapping-term-ms = <300>;
-                quick_tap_ms = <0>;
+                quick-tap-ms = <175>;   // tap then hold within 175ms = repeat the key (e.g. spaces)
                 flavor = "tap-preferred";
                 bindings = <&kp>, <&kp>;
             };
@@ -29,26 +34,41 @@
                 distance = <2>;         // pixels moved (and moved back)
             };
         };
-        
+
+        // Routes the jiggler's movement to the computer as mouse input.
+        mjig_input_listener {
+                compatible = "zmk,input-listener";
+                device = <&mjig>;
+        };
+
+        // Holding NUMBERS and SYMBOL together opens COMMANDS.
+        conditional_layers {
+                compatible = "zmk,conditional-layers";
+                tri_layer {
+                        if-layers = <NUMBERS SYMBOL>;
+                        then-layer = <COMMANDS>;
+                };
+        };
+
         keymap {
                 compatible = "zmk,keymap";
 
                 default_layer {
                         display-name = "DEFAULT";
                         bindings = <
-   &kp TAB       &kp Q       &kp W          &kp E &kp R &kp T   &kp Y &kp U  &kp I     &kp O   &kp P    &kp BSPC
-   &lt 1 ESC     &lt 2 A     &lt 3 S        &kp D &kp F &kp G   &kp H &kp J  &kp K     &kp L   &kp SEMI &kp SQT
-   &kp LSHFT     &hm LCTRL Z &kp X          &kp C &kp V &kp B   &kp N &kp M  &kp COMMA &kp DOT &kp FSLH &kp RSHFT
-                  &kp LALT &kp LG(SPACE) &hm LGUI SPACE   &hm LSHFT RET &mo 2 &kp ESC
+   &kp TAB         &kp Q       &kp W          &kp E &kp R &kp T   &kp Y &kp U  &kp I     &kp O   &kp P    &kp BSPC
+   &lt NUMBERS ESC &kp A       &kp S          &kp D &kp F &kp G   &kp H &kp J  &kp K     &kp L   &kp SEMI &kp SQT
+   &kp LSHFT       &hm LCTRL Z &kp X          &kp C &kp V &kp B   &kp N &kp M  &kp COMMA &kp DOT &kp FSLH &kp RSHFT
+                    &kp LALT &kp LG(SPACE) &hm LGUI SPACE   &hm LSHFT RET &mo SYMBOL &mo NUMBERS
                         >;
                 };
-                
+
                 lower_layer {
                         display-name = "NUMBERS";
                         bindings = <
    &trans     &kp N1          &kp N2          &kp N3          &kp N4          &kp N5            &kp N6     &kp N7          &kp N8           &kp N9          &kp N0          &kp BSPC
    &trans     &trans          &trans          &none           &none           &none             &kp LEFT   &kp DOWN        &kp UP           &kp RIGHT       &trans          &trans
-   &trans     &none           &none           &none           &none           &none             &none      &none           &trans           &trans         &trans        &trans
+   &trans     &kp LG(Z)       &kp LG(X)       &kp LG(C)       &kp LG(V)       &kp LG(LS(Z))     &none      &none           &trans           &trans         &trans        &trans
                                               &trans        &trans          &trans              &trans  &trans   &trans
                         >;
                 };
@@ -62,29 +82,30 @@
                                    &trans &trans &trans   &trans &trans &trans
                         >;
                 };
-                
+
+                // Bootloader keys sit in the bottom outer corners: each one only
+                // resets the half it is on.
                 commands_layer {
                         display-name = "COMMANDS";
                         bindings = <
-   &trans  &none    &none   &none      &kp LA(LS(N0))      &none              &bt BT_CLR             &bt BT_SEL 0           &bt BT_SEL 1    &bt BT_SEL 2    &bt BT_SEL 3     &bt BT_SEL 4
-   &trans  &trans   &trans  &none      &trans              &none              &none                  &kp LG(MINUS)          &kp LG(PLUS)    &none           &none            &none
-   &trans  &none    &none   &tog 4     &trans              &none              &none                  &kp K_MUTE             &none           &none           &none            &none
-                                         &none &kp K_PREV &kp K_VOL_DN    &kp K_VOL_UP &kp K_NEXT &none
+   &trans       &none    &none   &none          &kp LA(LS(N0))      &none              &bt BT_CLR             &bt BT_SEL 0           &bt BT_SEL 1    &bt BT_SEL 2    &bt BT_SEL 3     &bt BT_SEL 4
+   &trans       &trans   &trans  &none          &trans              &none              &none                  &kp LG(MINUS)          &kp LG(PLUS)    &none           &none            &none
+   &bootloader  &none    &none   &tog JIGGLER   &trans              &none              &none                  &kp K_MUTE             &none           &none           &none            &bootloader
+                                         &kp K_PREV &kp K_NEXT &kp K_VOL_DN    &kp K_VOL_UP &trans &trans
                         >;
                 };
 
-                // Toggled on with S (hold) + C from the base layer; C again leaves it.
+                // Entered from COMMANDS with C; C again leaves it.
                 // F toggles the mouse jiggler. The jiggler keeps running after you
                 // leave this layer, until F is pressed here again.
                 jiggler_layer {
                         display-name = "JIGGLER";
                         bindings = <
-   &none   &none    &none   &none      &none               &none              &none                  &none                  &none           &none           &none            &none
-   &none   &none    &none   &none      &mjig               &none              &none                  &none                  &none           &none           &none            &none
-   &none   &none    &none   &tog 4     &none               &none              &none                  &none                  &none           &none           &none            &none
+   &none   &none    &none   &none          &none               &none              &none                  &none                  &none           &none           &none            &none
+   &none   &none    &none   &none          &mjig               &none              &none                  &none                  &none           &none           &none            &none
+   &none   &none    &none   &tog JIGGLER   &none               &none              &none                  &none                  &none           &none           &none            &none
                                          &none &none &none    &none &none &none
                         >;
                 };
         };
 };
-
