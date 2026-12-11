@@ -55,7 +55,7 @@ Studio changes live on the keyboard and override `config/corneish_zen.keymap`. T
 
 ## Zen V1: connection fixes and settings reset
 
-The V1 builds use `config/corneish_zen_v1_left.conf` / `_right.conf` on top of the shared config: stronger Bluetooth signal (`TX_PWR_PLUS_8`) and deep sleep after 4 hours instead of 1.
+The V1 builds add (via `cmake-args` in `build.yaml`) a stronger Bluetooth signal (`TX_PWR_PLUS_8`) and deep sleep after 4 hours instead of 1.
 
 If the V1 still drops or the halves stop talking to each other, reset its stored pairings (this erases all Bluetooth profiles):
 

@@ -1,22 +1,34 @@
+# Board names: corneish_zen_left//zmk is the V2 (default revision 2.0.0);
+# corneish_zen_left@1.0.0//zmk is the V1.
+# V1 extras (cmake-args): stronger Bluetooth signal and deep sleep after
+# 4 hours instead of 1, to help with its slow wake / connection drops.
 include:
-  - board: corneish_zen_v2_left
-  - board: corneish_zen_v2_right
-  - board: corneish_zen_v1_left
-  - board: corneish_zen_v1_right
+  - board: corneish_zen_left//zmk
+    artifact-name: corneish_zen_v2_left
+  - board: corneish_zen_right//zmk
+    artifact-name: corneish_zen_v2_right
+  - board: corneish_zen_left@1.0.0//zmk
+    cmake-args: -DCONFIG_BT_CTLR_TX_PWR_PLUS_8=y -DCONFIG_ZMK_IDLE_SLEEP_TIMEOUT=14400000
+    artifact-name: corneish_zen_v1_left
+  - board: corneish_zen_right@1.0.0//zmk
+    cmake-args: -DCONFIG_BT_CTLR_TX_PWR_PLUS_8=y -DCONFIG_ZMK_IDLE_SLEEP_TIMEOUT=14400000
+    artifact-name: corneish_zen_v1_right
 
   # Left halves with ZMK Studio (edit the keymap live at https://zmk.studio).
   # Flash one of these instead of the plain left firmware to use Studio.
-  - board: corneish_zen_v2_left
+  - board: corneish_zen_left//zmk
     snippet: studio-rpc-usb-uart
     cmake-args: -DCONFIG_ZMK_STUDIO=y
     artifact-name: corneish_zen_v2_left_with_studio
-  - board: corneish_zen_v1_left
+  - board: corneish_zen_left@1.0.0//zmk
     snippet: studio-rpc-usb-uart
-    cmake-args: -DCONFIG_ZMK_STUDIO=y
+    cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_BT_CTLR_TX_PWR_PLUS_8=y -DCONFIG_ZMK_IDLE_SLEEP_TIMEOUT=14400000
     artifact-name: corneish_zen_v1_left_with_studio
 
   # Settings reset firmware for the V1 (erases pairings; see README).
-  - board: corneish_zen_v1_left
+  - board: corneish_zen_left@1.0.0//zmk
     shield: settings_reset
-  - board: corneish_zen_v1_right
+    artifact-name: settings_reset-corneish_zen_v1_left
+  - board: corneish_zen_right@1.0.0//zmk
     shield: settings_reset
+    artifact-name: settings_reset-corneish_zen_v1_right

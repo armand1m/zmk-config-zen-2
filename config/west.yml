@@ -5,7 +5,10 @@ manifest:
   projects:
     - name: zmk
       remote: zmkfirmware
-      revision: v0.3
+      # ZMK main, pinned to a specific commit (2026-12-06) so builds are
+      # reproducible. To update: change this AND the SHA in
+      # .github/workflows/build.yml to the same new commit.
+      revision: 603bc3c75759ae59ead26d7e772f91157833a2e8
       import: app/west.yml
   self:
     path: config
