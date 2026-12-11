@@ -43,6 +43,20 @@ The profile number follows your fingers left to right: index finger on U is BT 0
 
 **JIGGLER:** F turns the mouse jiggler on or off (2 px and back every 30 s). It keeps running after you leave the layer and keeps the keyboard awake while on.
 
+## Zen V1: connection fixes and settings reset
+
+The V1 builds use `config/corneish_zen_v1_left.conf` / `_right.conf` on top of the shared config: stronger Bluetooth signal (`TX_PWR_PLUS_8`) and deep sleep after 4 hours instead of 1.
+
+If the V1 still drops or the halves stop talking to each other, reset its stored pairings (this erases all Bluetooth profiles):
+
+1. Put the left half in bootloader mode and flash `settings_reset-corneish_zen_v1_left`.
+2. Do the same on the right half with `settings_reset-corneish_zen_v1_right`.
+3. Flash the normal `corneish_zen_v1_left` / `corneish_zen_v1_right` firmware.
+4. Press reset on both halves at the same time so they pair with each other.
+5. Remove the keyboard from the Mac's Bluetooth settings and pair it again.
+
+The reset firmware has Bluetooth off, so the keyboard won't show up until step 3 is done.
+
 ## Resources
 
 - The [official ZMK Firmware GitHub](https://github.com/zmkfirmware/zmk) repository. View the keymaps for other boards and shields as a starting point for your keymap.
