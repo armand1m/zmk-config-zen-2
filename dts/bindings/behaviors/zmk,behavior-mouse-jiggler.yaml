@@ -1,0 +1,18 @@
+description: |
+  Mouse jiggler. Each press toggles it on or off. While on, it nudges the
+  pointer by a few pixels and straight back every interval-ms, so the host
+  sees activity but the cursor ends up where it started.
+
+compatible: "zmk,behavior-mouse-jiggler"
+
+include: zero_param.yaml
+
+properties:
+  interval-ms:
+    type: int
+    default: 30000
+    description: Time between jiggles, in milliseconds.
+  distance:
+    type: int
+    default: 2
+    description: How far the pointer moves (and returns), in pixels.

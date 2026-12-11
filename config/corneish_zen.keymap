@@ -21,13 +21,20 @@
                 flavor = "tap-preferred";
                 bindings = <&kp>, <&kp>;
             };
+
+            mjig: mouse_jiggler {
+                compatible = "zmk,behavior-mouse-jiggler";
+                #binding-cells = <0>;
+                interval-ms = <30000>;  // jiggle every 30 seconds
+                distance = <2>;         // pixels moved (and moved back)
+            };
         };
         
         keymap {
                 compatible = "zmk,keymap";
 
                 default_layer {
-                        label = "DEFAULT";
+                        display-name = "DEFAULT";
                         bindings = <
    &kp TAB       &kp Q       &kp W          &kp E &kp R &kp T   &kp Y &kp U  &kp I     &kp O   &kp P    &kp BSPC
    &lt 1 ESC     &lt 2 A     &lt 3 S        &kp D &kp F &kp G   &kp H &kp J  &kp K     &kp L   &kp SEMI &kp SQT
@@ -37,7 +44,7 @@
                 };
                 
                 lower_layer {
-                        label = "NUMBERS";
+                        display-name = "NUMBERS";
                         bindings = <
    &trans     &kp N1          &kp N2          &kp N3          &kp N4          &kp N5            &kp N6     &kp N7          &kp N8           &kp N9          &kp N0          &kp BSPC
    &trans     &trans          &trans          &none           &none           &none             &kp LEFT   &kp DOWN        &kp UP           &kp RIGHT       &trans          &trans
@@ -47,7 +54,7 @@
                 };
 
                 raise_layer {
-                        label = "SYMBOL";
+                        display-name = "SYMBOL";
                         bindings = <
    &trans  &kp EXCL  &kp AT  &kp HASH  &kp DLLR  &kp PRCNT   &kp CARET         &kp AMPS    &kp KP_MULTIPLY &kp LPAR &kp RPAR &trans
    &trans  &trans    &trans  &trans    &trans    &kp LT      &kp MINUS         &kp EQUAL   &kp LBKT        &kp RBKT &kp BSLH &kp GRAVE
@@ -57,12 +64,25 @@
                 };
                 
                 commands_layer {
-                        label = "COMMANDS";
+                        display-name = "COMMANDS";
                         bindings = <
    &trans  &none    &none   &none      &kp LA(LS(N0))      &none              &bt BT_CLR             &bt BT_SEL 0           &bt BT_SEL 1    &bt BT_SEL 2    &bt BT_SEL 3     &bt BT_SEL 4
    &trans  &trans   &trans  &none      &trans              &none              &none                  &kp LG(MINUS)          &kp LG(PLUS)    &none           &none            &none
-   &trans  &none    &none   &none      &trans              &none              &none                  &kp K_MUTE             &none           &none           &none            &none
+   &trans  &none    &none   &tog 4     &trans              &none              &none                  &kp K_MUTE             &none           &none           &none            &none
                                          &none &kp K_PREV &kp K_VOL_DN    &kp K_VOL_UP &kp K_NEXT &none
+                        >;
+                };
+
+                // Toggled on with S (hold) + C from the base layer; C again leaves it.
+                // F toggles the mouse jiggler. The jiggler keeps running after you
+                // leave this layer, until F is pressed here again.
+                jiggler_layer {
+                        display-name = "JIGGLER";
+                        bindings = <
+   &none   &none    &none   &none      &none               &none              &none                  &none                  &none           &none           &none            &none
+   &none   &none    &none   &none      &mjig               &none              &none                  &none                  &none           &none           &none            &none
+   &none   &none    &none   &tog 4     &none               &none              &none                  &none                  &none           &none           &none            &none
+                                         &none &none &none    &none &none &none
                         >;
                 };
         };
