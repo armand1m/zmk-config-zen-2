@@ -8,18 +8,12 @@
 #define COMMANDS 3
 #define JIGGLER  4
 
-/ {
-  chosen {
-    zmk,matrix_transform = &default_transform;
-    //zmk,matrix_transform = &five_column_transform;
-  };
-};
-
 
 / {
         behaviors {
             hm: homerow_mods {
                 compatible = "zmk,behavior-hold-tap";
+                display-name = "Tap/Hold Mod";
                 #binding-cells = <2>;
                 tapping-term-ms = <300>;
                 quick-tap-ms = <175>;   // tap then hold within 175ms = repeat the key (e.g. spaces)
@@ -32,6 +26,7 @@
             // while rolling Esc into the next key still gives Esc.
             ce: ctrl_esc {
                 compatible = "zmk,behavior-hold-tap";
+                display-name = "Esc/Ctrl";
                 #binding-cells = <2>;
                 tapping-term-ms = <200>;
                 flavor = "balanced";
@@ -40,6 +35,7 @@
 
             mjig: mouse_jiggler {
                 compatible = "zmk,behavior-mouse-jiggler";
+                display-name = "Mouse Jiggler";
                 #binding-cells = <0>;
                 interval-ms = <30000>;  // jiggle every 30 seconds
                 distance = <2>;         // pixels moved (and moved back)
@@ -123,12 +119,12 @@
                 };
 
                 // Bootloader keys sit in the bottom outer corners: each one only
-                // resets the half it is on.
+                // resets the half it is on. Studio unlock is on the ' key.
                 commands_layer {
                         display-name = "COMMANDS";
                         bindings = <
    &trans       &none    &none   &none          &kp LA(LS(N0))      &none              &bt BT_CLR             &bt BT_SEL 0           &bt BT_SEL 1    &bt BT_SEL 2    &bt BT_SEL 3     &bt BT_SEL 4
-   &trans       &trans   &trans  &none          &trans              &none              &none                  &kp LG(MINUS)          &kp LG(PLUS)    &none           &none            &none
+   &trans       &trans   &trans  &none          &trans              &none              &none                  &kp LG(MINUS)          &kp LG(PLUS)    &none           &none            &studio_unlock
    &bootloader  &none    &none   &tog JIGGLER   &trans              &none              &none                  &kp K_MUTE             &none           &none           &none            &bootloader
                                          &kp K_PREV &kp K_NEXT &kp K_VOL_DN    &kp K_VOL_UP &trans &trans
                         >;

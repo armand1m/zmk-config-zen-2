@@ -3,6 +3,18 @@ include:
   - board: corneish_zen_v2_right
   - board: corneish_zen_v1_left
   - board: corneish_zen_v1_right
+
+  # Left halves with ZMK Studio (edit the keymap live at https://zmk.studio).
+  # Flash one of these instead of the plain left firmware to use Studio.
+  - board: corneish_zen_v2_left
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y
+    artifact-name: corneish_zen_v2_left_with_studio
+  - board: corneish_zen_v1_left
+    snippet: studio-rpc-usb-uart
+    cmake-args: -DCONFIG_ZMK_STUDIO=y
+    artifact-name: corneish_zen_v1_left_with_studio
+
   # Settings reset firmware for the V1 (erases pairings; see README).
   - board: corneish_zen_v1_left
     shield: settings_reset

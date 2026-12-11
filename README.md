@@ -37,11 +37,21 @@ Builds firmware for both the Zen V1 and V2 (`corneish_zen_v1_*` / `corneish_zen_
 
 The profile number follows your fingers left to right: index finger on U is BT 0. CLEAR forgets the pairing of the *current* profile.
 
-**Other COMMANDS keys:** zoom out / in on J / K, mute on M, media on thumbs (prev, next, vol-, vol+), bootloader in both bottom outer corners (each one resets the half it is on, for flashing without the reset button).
+**Other COMMANDS keys:** Studio unlock on `'`, zoom out / in on J / K, mute on M, media on thumbs (prev, next, vol-, vol+), bootloader in both bottom outer corners (each one resets the half it is on, for flashing without the reset button).
 
 **NUMBERS extras:** arrows on H J K L; undo, cut, copy, paste, redo on Z X C V B.
 
 **JIGGLER:** F turns the mouse jiggler on or off (2 px and back every 30 s). It keeps running after you leave the layer and keeps the keyboard awake while on.
+
+## ZMK Studio (live keymap editing)
+
+Flash `corneish_zen_v2_left_with_studio` (or `corneish_zen_v1_left_with_studio`) to the left half instead of the plain left firmware; the right half uses its normal file.
+
+1. Plug the left half in over USB and open https://zmk.studio in Chrome or Edge (or the desktop app).
+2. Unlock it: hold both right thumbs (COMMANDS) and press the `'` key.
+3. Edit; changes apply immediately and are saved on the keyboard.
+
+Studio changes live on the keyboard and override `config/corneish_zen.keymap`. To keep this repo the source of truth, copy changes back here, and use "Restore Stock Settings" in Studio to drop them.
 
 ## Zen V1: connection fixes and settings reset
 
