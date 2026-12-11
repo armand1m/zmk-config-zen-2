@@ -18,10 +18,15 @@ Builds firmware for both the Zen V1 and V2 (`corneish_zen_v1_*` / `corneish_zen_
 
 | Layer    | How                                                                  |
 | -------- | -------------------------------------------------------------------- |
-| NUMBERS  | hold right outer thumb, or hold Esc (left edge)                      |
+| NUMBERS  | hold right outer thumb                                               |
 | SYMBOL   | hold right middle thumb                                              |
-| COMMANDS | hold both right thumbs (or Esc + right middle thumb)                 |
+| COMMANDS | hold both right thumbs                                               |
 | JIGGLER  | from COMMANDS tap C; tap C again to leave                            |
+
+**Vim-friendly keys (base layer)**
+
+- Left edge (home row): tap = Esc, hold = Ctrl.
+- Combos, pressed together: J+K = Esc, K+L = Backspace, S+D = Tab. They only fire when you haven't typed anything in the last 150 ms, so they don't trigger mid-word.
 
 **COMMANDS: Bluetooth (top row, right hand)**
 
