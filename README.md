@@ -37,7 +37,22 @@ Builds firmware for both the Zen V1 and V2 (`corneish_zen_v1_*` / `corneish_zen_
 
 The profile number follows your fingers left to right: index finger on U is BT 0. CLEAR forgets the pairing of the *current* profile.
 
-**Other COMMANDS keys:** Studio unlock on `'`, zoom out / in on J / K, mute on M, media on thumbs (prev, next, vol-, vol+), bootloader in both bottom outer corners (each one resets the half it is on, for flashing without the reset button).
+**Other COMMANDS keys:** Studio unlock on `'`, zoom out / in on J / K, mute on M, media on thumbs (prev, next, vol-, vol+).
+
+**Flashing without the reset button (bootloader keys)**
+
+The bootloader keys put a half into update mode, the same as double-tapping its reset button. Each one only affects the half it is on:
+
+| Half  | Key (on COMMANDS)                                  |
+| ----- | -------------------------------------------------- |
+| Left  | bottom-left corner (where Left Shift is)           |
+| Right | bottom-right corner (where Right Shift is)         |
+
+1. Plug the half you want to flash into the computer with USB.
+2. Hold the middle + outer right thumb keys (COMMANDS) and press that half's corner key.
+3. The half shows up as a USB drive; copy its `.uf2` file onto it.
+
+The right half's key only works while that half is running normal firmware and connected to the left half (the press travels through the left half). If a half is stuck and its reset button is broken, briefly bridging the button's two pads twice (tweezers or a wire) does the same as a double-tap.
 
 **NUMBERS extras:** arrows on H J K L; undo, cut, copy, paste, redo on Z X C V B.
 
@@ -66,6 +81,8 @@ If the V1 still drops or the halves stop talking to each other, reset its stored
 5. Remove the keyboard from the Mac's Bluetooth settings and pair it again.
 
 The reset firmware has Bluetooth off, so the keyboard won't show up until step 3 is done.
+
+> **Warning: the V1 right half has a broken reset button.** Don't flash `settings_reset` to a half whose reset button doesn't work. The reset firmware has no keymap and no Bluetooth, so the bootloader key can't reach that half anymore, and the only way back into update mode is the reset button (or bridging its pads, see above). Fix the button first.
 
 ## Resources
 
