@@ -38,6 +38,7 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #define BADGE_Y_OFS -28
 
 static lv_obj_t *badge;
+static lv_style_t badge_style; /* static, so it costs no LVGL heap */
 static atomic_t badge_wanted;
 
 /* Runs on the display work queue: LVGL must only be used from there. */
@@ -46,15 +47,22 @@ static void badge_update(struct k_work *work) {
         return;
     }
     if (badge == NULL) {
+        lv_style_init(&badge_style);
+        lv_style_set_bg_color(&badge_style, lv_color_black());
+        lv_style_set_bg_opa(&badge_style, LV_OPA_COVER);
+        lv_style_set_text_color(&badge_style, lv_color_white());
+        lv_style_set_text_font(&badge_style, &lv_font_montserrat_12);
+        lv_style_set_text_align(&badge_style, LV_TEXT_ALIGN_CENTER);
+
         badge = lv_label_create(lv_screen_active());
-        lv_label_set_text(badge, "JIGGLER ON");
+        if (badge == NULL) {
+            LOG_WRN("Not enough LVGL memory for the jiggler badge");
+            return;
+        }
+        lv_obj_add_style(badge, &badge_style, LV_PART_MAIN);
+        lv_label_set_text_static(badge, "JIGGLER ON");
         lv_label_set_long_mode(badge, LV_LABEL_LONG_CLIP);
         lv_obj_set_size(badge, 80, BADGE_HEIGHT);
-        lv_obj_set_style_bg_color(badge, lv_color_black(), LV_PART_MAIN);
-        lv_obj_set_style_bg_opa(badge, LV_OPA_COVER, LV_PART_MAIN);
-        lv_obj_set_style_text_color(badge, lv_color_white(), LV_PART_MAIN);
-        lv_obj_set_style_text_font(badge, &lv_font_montserrat_12, LV_PART_MAIN);
-        lv_obj_set_style_text_align(badge, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
         lv_obj_align(badge, LV_ALIGN_BOTTOM_MID, 0, BADGE_Y_OFS);
     }
     if (atomic_get(&badge_wanted)) {

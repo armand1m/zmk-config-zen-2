@@ -8,3 +8,8 @@ config ZMK_MOUSE_JIGGLER_DISPLAY_INDICATOR
     default y
     depends on ZMK_BEHAVIOR_MOUSE_JIGGLER && ZMK_DISPLAY && ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
     select LV_FONT_MONTSERRAT_12
+
+config ZMK_DISPLAY_HEAP_LOG
+    bool "Log LVGL memory pool use every 10 seconds (debug)"
+    depends on ZMK_DISPLAY
+    select SYS_HEAP_RUNTIME_STATS

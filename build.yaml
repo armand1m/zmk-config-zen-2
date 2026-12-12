@@ -29,6 +29,13 @@ include:
     cmake-args: -DCONFIG_ZMK_STUDIO=y -DCONFIG_BT_CTLR_TX_PWR_PLUS_8=y -DCONFIG_ZMK_IDLE_SLEEP_TIMEOUT=14400000
     artifact-name: corneish_zen_v1_left_with_studio
 
+  # Debug: V2 left half with USB logging and an LVGL memory report every 10 s
+  # (read it with: screen /dev/tty.usbmodem* 115200).
+  - board: corneish_zen_left//zmk
+    snippet: zmk-usb-logging
+    cmake-args: -DCONFIG_ZMK_DISPLAY_HEAP_LOG=y
+    artifact-name: corneish_zen_v2_left_debug
+
   # Settings reset firmware for the V1 (erases pairings; see README).
   - board: corneish_zen_left@1.0.0//zmk
     shield: settings_reset

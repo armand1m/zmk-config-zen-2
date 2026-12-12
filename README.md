@@ -60,6 +60,10 @@ The right half's key only works while that half is running normal firmware and c
 
 **JIGGLER:** F turns the mouse jiggler on or off (2 px and back every 30 s). It keeps running after you leave the layer and keeps the keyboard awake while on. While it runs, the left screen shows a black **JIGGLER ON** bar in place of the "LAYERS" heading.
 
+## Debugging the screen
+
+`corneish_zen_v2_left_debug` is the normal V2 left firmware plus USB logging. Every 10 seconds it reports how much of the screen's memory pool (LVGL) is in use. To read it, flash it to the left half, plug the left half in over USB, and run `screen /dev/tty.usbmodem* 115200` (quit with Ctrl-A then K). Look for lines like `LVGL heap: 3100 used, 4900 free, 3600 peak (pool 8192)`. A peak near the pool size means the screen is running out of memory.
+
 ## ZMK Studio (live keymap editing)
 
 Flash `corneish_zen_v2_left_with_studio` (or `corneish_zen_v1_left_with_studio`) to the left half instead of the plain left firmware; the right half uses its normal file.
