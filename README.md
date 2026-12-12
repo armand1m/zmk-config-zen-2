@@ -54,6 +54,8 @@ The bootloader keys put a half into update mode, the same as double-tapping its 
 
 The right half's key only works while that half is running normal firmware and connected to the left half (the press travels through the left half). If a half is stuck and its reset button is broken, briefly bridging the button's two pads twice (tweezers or a wire) does the same as a double-tap.
 
+**Which firmware is on the right half?** Plug it in over USB. It shows up as `Zen v2 R <commit>` (or `Zen v1 R <commit>`), where `<commit>` is the first 7 characters of the commit CI built it from. Check with `system_profiler SPUSBDataType | grep "Zen v"`. Firmware built before this change shows up as `ZMK Project` instead. If it shows up as a drive, the half is in update mode.
+
 **NUMBERS extras:** arrows on H J K L; undo, cut, copy, paste, redo on Z X C V B.
 
 **JIGGLER:** F turns the mouse jiggler on or off (2 px and back every 30 s). It keeps running after you leave the layer and keeps the keyboard awake while on. While it runs, the left screen shows a black **JIGGLER ON** bar in place of the "LAYERS" heading.

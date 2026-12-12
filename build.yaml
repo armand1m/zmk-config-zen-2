@@ -2,16 +2,20 @@
 # corneish_zen_left@1.0.0//zmk is the V1.
 # V1 extras (cmake-args): stronger Bluetooth signal and deep sleep after
 # 4 hours instead of 1, to help with its slow wake / connection drops.
+# Right halves are named after the commit they were built from (e.g.
+# "Zen v2 R f89eb85", USB name only), so the Mac's USB device list shows which firmware
+# is on them. The left halves keep "Corne-ish Zen": it's the Bluetooth name.
 include:
   - board: corneish_zen_left//zmk
     artifact-name: corneish_zen_v2_left
   - board: corneish_zen_right//zmk
+    cmake-args: -DCONFIG_USB_DEVICE_PRODUCT=\"Zen\ v2\ R\ $(echo $GITHUB_SHA | cut -c1-7)\"
     artifact-name: corneish_zen_v2_right
   - board: corneish_zen_left@1.0.0//zmk
     cmake-args: -DCONFIG_BT_CTLR_TX_PWR_PLUS_8=y -DCONFIG_ZMK_IDLE_SLEEP_TIMEOUT=14400000
     artifact-name: corneish_zen_v1_left
   - board: corneish_zen_right@1.0.0//zmk
-    cmake-args: -DCONFIG_BT_CTLR_TX_PWR_PLUS_8=y -DCONFIG_ZMK_IDLE_SLEEP_TIMEOUT=14400000
+    cmake-args: -DCONFIG_BT_CTLR_TX_PWR_PLUS_8=y -DCONFIG_ZMK_IDLE_SLEEP_TIMEOUT=14400000 -DCONFIG_USB_DEVICE_PRODUCT=\"Zen\ v1\ R\ $(echo $GITHUB_SHA | cut -c1-7)\"
     artifact-name: corneish_zen_v1_right
 
   # Left halves with ZMK Studio (edit the keymap live at https://zmk.studio).
