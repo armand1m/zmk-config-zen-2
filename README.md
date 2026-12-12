@@ -56,7 +56,7 @@ The right half's key only works while that half is running normal firmware and c
 
 **NUMBERS extras:** arrows on H J K L; undo, cut, copy, paste, redo on Z X C V B.
 
-**JIGGLER:** F turns the mouse jiggler on or off (2 px and back every 30 s). It keeps running after you leave the layer and keeps the keyboard awake while on.
+**JIGGLER:** F turns the mouse jiggler on or off (2 px and back every 30 s). It keeps running after you leave the layer and keeps the keyboard awake while on. While it runs, the left screen shows a black **JIGGLER ON** bar in place of the "LAYERS" heading.
 
 ## ZMK Studio (live keymap editing)
 

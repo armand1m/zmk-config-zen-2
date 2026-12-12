@@ -8,6 +8,9 @@
  * counts input events as activity, so the keyboard does not go to sleep while
  * the jiggler is on.
  *
+ * With a display (Corne-ish Zen), a "JIGGLER ON" badge is drawn over the
+ * "LAYERS" heading of the status screen while the jiggler runs.
+ *
  * SPDX-License-Identifier: MIT
  */
 
@@ -24,6 +27,52 @@
 #include <zmk/behavior.h>
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
+
+#if IS_ENABLED(CONFIG_ZMK_MOUSE_JIGGLER_DISPLAY_INDICATOR)
+#include <lvgl.h>
+#include <zmk/display.h>
+
+/* Height and position chosen to cover the 78x12 "LAYERS" heading image that
+ * the Zen status screen draws at LV_ALIGN_BOTTOM_MID, y -30. */
+#define BADGE_HEIGHT 15
+#define BADGE_Y_OFS -28
+
+static lv_obj_t *badge;
+static atomic_t badge_wanted;
+
+/* Runs on the display work queue: LVGL must only be used from there. */
+static void badge_update(struct k_work *work) {
+    if (!zmk_display_is_initialized()) {
+        return;
+    }
+    if (badge == NULL) {
+        badge = lv_label_create(lv_screen_active());
+        lv_label_set_text(badge, "JIGGLER ON");
+        lv_label_set_long_mode(badge, LV_LABEL_LONG_CLIP);
+        lv_obj_set_size(badge, 80, BADGE_HEIGHT);
+        lv_obj_set_style_bg_color(badge, lv_color_black(), LV_PART_MAIN);
+        lv_obj_set_style_bg_opa(badge, LV_OPA_COVER, LV_PART_MAIN);
+        lv_obj_set_style_text_color(badge, lv_color_white(), LV_PART_MAIN);
+        lv_obj_set_style_text_font(badge, &lv_font_montserrat_12, LV_PART_MAIN);
+        lv_obj_set_style_text_align(badge, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN);
+        lv_obj_align(badge, LV_ALIGN_BOTTOM_MID, 0, BADGE_Y_OFS);
+    }
+    if (atomic_get(&badge_wanted)) {
+        lv_obj_remove_flag(badge, LV_OBJ_FLAG_HIDDEN);
+    } else {
+        lv_obj_add_flag(badge, LV_OBJ_FLAG_HIDDEN);
+    }
+}
+
+static K_WORK_DEFINE(badge_work, badge_update);
+
+static void show_badge(bool on) {
+    atomic_set(&badge_wanted, on);
+    k_work_submit_to_queue(zmk_display_work_q(), &badge_work);
+}
+#else
+static void show_badge(bool on) {}
+#endif
 
 #define RETURN_DELAY_MS 50
 
@@ -76,6 +125,7 @@ static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
         LOG_INF("Mouse jiggler on (every %d ms)", config->interval_ms);
         data->moved_out = false;
         k_work_schedule(&data->work, K_NO_WAIT);
+        show_badge(true);
     } else {
         LOG_INF("Mouse jiggler off");
         k_work_cancel_delayable(&data->work);
@@ -83,6 +133,7 @@ static int on_keymap_binding_pressed(struct zmk_behavior_binding *binding,
             send_move(dev, -config->distance);
             data->moved_out = false;
         }
+        show_badge(false);
     }
 
     return ZMK_BEHAVIOR_OPAQUE;

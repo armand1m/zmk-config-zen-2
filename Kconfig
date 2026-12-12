@@ -2,3 +2,9 @@ config ZMK_BEHAVIOR_MOUSE_JIGGLER
     bool
     default y
     depends on DT_HAS_ZMK_BEHAVIOR_MOUSE_JIGGLER_ENABLED && ZMK_POINTING
+
+config ZMK_MOUSE_JIGGLER_DISPLAY_INDICATOR
+    bool "Show a JIGGLER ON badge on the status screen while the jiggler runs"
+    default y
+    depends on ZMK_BEHAVIOR_MOUSE_JIGGLER && ZMK_DISPLAY && ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
+    select LV_FONT_MONTSERRAT_12
