@@ -8,8 +8,8 @@
  * counts input events as activity, so the keyboard does not go to sleep while
  * the jiggler is on.
  *
- * With a display (Corne-ish Zen), a "JIGGLER ON" badge is drawn over the
- * "LAYERS" heading of the status screen while the jiggler runs.
+ * On the Corne-ish Zen, the layer heading on the left screen reads
+ * "JIGGLER ON" while the jiggler runs (see src/zen_status.c).
  *
  * SPDX-License-Identifier: MIT
  */
@@ -28,56 +28,9 @@
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
-#if IS_ENABLED(CONFIG_ZMK_MOUSE_JIGGLER_DISPLAY_INDICATOR)
-#include <lvgl.h>
-#include <zmk/display.h>
-
-/* Height and position chosen to cover the 78x12 "LAYERS" heading image that
- * the Zen status screen draws at LV_ALIGN_BOTTOM_MID, y -30. */
-#define BADGE_HEIGHT 15
-#define BADGE_Y_OFS -28
-
-static lv_obj_t *badge;
-static lv_style_t badge_style; /* static, so it costs no LVGL heap */
-static atomic_t badge_wanted;
-
-/* Runs on the display work queue: LVGL must only be used from there. */
-static void badge_update(struct k_work *work) {
-    if (!zmk_display_is_initialized()) {
-        return;
-    }
-    if (badge == NULL) {
-        lv_style_init(&badge_style);
-        lv_style_set_bg_color(&badge_style, lv_color_black());
-        lv_style_set_bg_opa(&badge_style, LV_OPA_COVER);
-        lv_style_set_text_color(&badge_style, lv_color_white());
-        lv_style_set_text_font(&badge_style, &lv_font_montserrat_12);
-        lv_style_set_text_align(&badge_style, LV_TEXT_ALIGN_CENTER);
-
-        badge = lv_label_create(lv_screen_active());
-        if (badge == NULL) {
-            LOG_WRN("Not enough LVGL memory for the jiggler badge");
-            return;
-        }
-        lv_obj_add_style(badge, &badge_style, LV_PART_MAIN);
-        lv_label_set_text_static(badge, "JIGGLER ON");
-        lv_label_set_long_mode(badge, LV_LABEL_LONG_CLIP);
-        lv_obj_set_size(badge, 80, BADGE_HEIGHT);
-        lv_obj_align(badge, LV_ALIGN_BOTTOM_MID, 0, BADGE_Y_OFS);
-    }
-    if (atomic_get(&badge_wanted)) {
-        lv_obj_remove_flag(badge, LV_OBJ_FLAG_HIDDEN);
-    } else {
-        lv_obj_add_flag(badge, LV_OBJ_FLAG_HIDDEN);
-    }
-}
-
-static K_WORK_DEFINE(badge_work, badge_update);
-
-static void show_badge(bool on) {
-    atomic_set(&badge_wanted, on);
-    k_work_submit_to_queue(zmk_display_work_q(), &badge_work);
-}
+#if IS_ENABLED(CONFIG_ZMK_ZEN_LAYER_STATUS)
+#include <zen_status.h>
+static void show_badge(bool on) { zen_status_set_jiggler(on); }
 #else
 static void show_badge(bool on) {}
 #endif
