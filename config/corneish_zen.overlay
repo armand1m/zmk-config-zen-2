@@ -1,0 +1,7 @@
+/*
+ * Drive the e-ink screen with this repo's driver (src/display/zen_epd.c),
+ * which updates without flashing, instead of ZMK's il0323 driver.
+ */
+&epd {
+    compatible = "zmk,zen-epd";
+};

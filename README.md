@@ -62,6 +62,8 @@ The right half's key only works while that half is running normal firmware and c
 
 **Screen:** the layer name on the left screen only changes once a layer has stayed active for half a second, so quick SYMBOL/NUMBERS taps don't make the e-ink redraw (that kept it busy and delayed the battery and connection icons). Change the delay with `CONFIG_ZMK_ZEN_LAYER_STATUS_DELAY_MS` in `config/corneish_zen.conf`.
 
+**No-flash screen updates:** this repo drives the e-ink with its own driver (`src/display/zen_epd.c`, switched on in `config/corneish_zen.overlay`). Normal updates only change the pixels that differ, without the black/white flashing. To clear the faint ghosting this leaves, it does one flashing full refresh at startup, after every 25 updates, and when the keyboard goes idle. Tune it in `config/corneish_zen.conf` (`CONFIG_ZEN_EPD_FULL_REFRESH_EVERY`, `CONFIG_ZEN_EPD_FULL_REFRESH_ON_IDLE`), or set `CONFIG_ZEN_EPD_PARTIAL=n` to go back to flashing updates only.
+
 ## Debugging the screen
 
 `corneish_zen_v2_left_debug` is the normal V2 left firmware plus USB logging. Every 10 seconds it reports how much of the screen's memory pool (LVGL) is in use. To read it, flash it to the left half, plug the left half in over USB, and run `screen /dev/tty.usbmodem* 115200` (quit with Ctrl-A then K). Look for lines like `LVGL heap: 3100 used, 4900 free, 3600 peak (pool 8192)`. A peak near the pool size means the screen is running out of memory.

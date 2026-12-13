@@ -20,3 +20,32 @@ config ZMK_DISPLAY_HEAP_LOG
     bool "Log LVGL memory pool use every 10 seconds (debug)"
     depends on ZMK_DISPLAY
     select SYS_HEAP_RUNTIME_STATS
+
+config ZEN_EPD
+    bool "Corne-ish Zen e-ink driver with no-flash partial refresh"
+    default y
+    depends on DT_HAS_ZMK_ZEN_EPD_ENABLED && SPI
+
+if ZEN_EPD
+
+config ZEN_EPD_PARTIAL
+    bool "Use the no-flash partial refresh (n: always use the flashing full refresh)"
+    default y
+
+config ZEN_EPD_FULL_REFRESH_EVERY
+    int "Do a flashing full refresh after this many partial refreshes (0: never)"
+    default 25
+
+config ZEN_EPD_FULL_REFRESH_ON_IDLE
+    bool "Do a flashing full refresh when the keyboard goes idle"
+    default y
+
+config ZEN_EPD_PARTIAL_CDI
+    hex "VCOM and data interval (CDI) for partial refreshes"
+    default 0xF2
+
+config ZEN_EPD_PARTIAL_PLL
+    hex "Frame rate (PLL) for partial refreshes (0x05 = 15 Hz)"
+    default 0x05
+
+endif # ZEN_EPD

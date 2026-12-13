@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: MIT
+description: |
+  Corne-ish Zen e-ink panel (GDEW0102T4, IL0323/UC8175 controller) with
+  no-flash partial refresh. Same properties as gooddisplay,il0323, so the
+  board's &epd node only needs its compatible changed.
+
+compatible: "zmk,zen-epd"
+
+include: spi-device.yaml
+
+properties:
+  height:
+    type: int
+    required: true
+  width:
+    type: int
+    required: true
+  reset-gpios:
+    type: phandle-array
+    required: true
+  dc-gpios:
+    type: phandle-array
+    required: true
+  busy-gpios:
+    type: phandle-array
+    required: true
+  pwr:
+    type: uint8-array
+    required: true
+    description: Power Setting (PWR) values
+  cdi:
+    type: int
+    required: true
+    description: VCOM and data interval value (used for full refreshes)
+  tcon:
+    type: int
+    required: true
+    description: TCON setting value
