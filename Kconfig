@@ -4,9 +4,11 @@ config ZMK_BEHAVIOR_MOUSE_JIGGLER
     depends on DT_HAS_ZMK_BEHAVIOR_MOUSE_JIGGLER_ENABLED && ZMK_POINTING
 
 config ZMK_ZEN_LAYER_STATUS
-    bool "Zen: delayed layer line with a JIGGLER ON heading"
+    bool "Zen: delayed layer line, JIGGLER ON heading and connection icon"
     default y
-    depends on ZMK_DISPLAY && ZMK_DISPLAY_STATUS_SCREEN_CUSTOM && !CUSTOM_WIDGET_LAYER_STATUS
+    depends on ZMK_DISPLAY && ZMK_DISPLAY_STATUS_SCREEN_CUSTOM
+    depends on !CUSTOM_WIDGET_LAYER_STATUS && !CUSTOM_WIDGET_OUTPUT_STATUS
+    depends on ZMK_BLE
     depends on ZMK_SPLIT_ROLE_CENTRAL || !ZMK_SPLIT
     select LV_FONT_MONTSERRAT_12
     select LV_FONT_MONTSERRAT_16

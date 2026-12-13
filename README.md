@@ -62,6 +62,8 @@ The right half's key only works while that half is running normal firmware and c
 
 **Screen:** the layer name on the left screen only changes once a layer has stayed active for half a second, so quick SYMBOL/NUMBERS taps don't make the e-ink redraw (that kept it busy and delayed the battery and connection icons). Change the delay with `CONFIG_ZMK_ZEN_LAYER_STATUS_DELAY_MS` in `config/corneish_zen.conf`.
 
+**Connection icon:** also drawn by `src/zen_status.c`, with the board's icons. Unlike the board's version, it doesn't stay on the USB logo after you unplug USB before Bluetooth has connected: it then shows the active Bluetooth profile's state (crossed out while disconnected, or the advertising icon if that profile isn't paired yet), and switches to the connected icon once Bluetooth connects.
+
 **No-flash screen updates:** this repo drives the e-ink with its own driver (`src/display/zen_epd.c`, switched on in `config/corneish_zen.overlay`). Normal updates only change the pixels that differ, without the black/white flashing. To clear the faint ghosting this leaves, it does one flashing full refresh at startup, after every 25 updates, and when the keyboard goes idle. Tune it in `config/corneish_zen.conf` (`CONFIG_ZEN_EPD_FULL_REFRESH_EVERY`, `CONFIG_ZEN_EPD_FULL_REFRESH_ON_IDLE`), or set `CONFIG_ZEN_EPD_PARTIAL=n` to go back to flashing updates only.
 
 ## Debugging the screen
