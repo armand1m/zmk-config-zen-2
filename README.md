@@ -10,34 +10,121 @@ If you are looking to dig deeper into ZMK and develop new functionality, it is r
 
 V2 PCBs were only used in the 3rd GB round (R3). To confirm which version you need, remove the bottom from the keyboard and look beside the Corne-ish Zen logo for a version number. Group Buy rounds 1 and 2 have V1 PCBs and R3 has V2 PCBs. (Also V2 PCBs have white power switches... V1 PCBs have black ones.)
 
-## My layout cheat sheet
+## Keymap manual
 
-Builds firmware for both the Zen V1 and V2 (`corneish_zen_v1_*` / `corneish_zen_v2_*` files; flash the pair matching each keyboard).
+Everything this keymap does, layer by layer. The pictures are generated from `config/corneish_zen.keymap` by `python3 scripts/draw_keymap.py` (re-run it after changing the keymap). Symbols are macOS ones: ⌘ Command, ⌥ Option, ⌃ Control, ⇧ Shift, ⌫ Backspace.
 
-**Reaching layers**
+How to read the pictures:
 
-| Layer    | How                                                                  |
-| -------- | -------------------------------------------------------------------- |
-| NUMBERS  | hold right outer thumb                                               |
-| SYMBOL   | hold right middle thumb                                              |
-| COMMANDS | hold both right thumbs                                               |
-| JIGGLER  | from COMMANDS tap C; tap C again to leave                            |
+- **Blue keys** do one thing when tapped and another when held (the small text says what holding does).
+- **Green keys** switch layers. A dark green key is the one you're holding to be on that layer.
+- **Grey text** means the key isn't set on this layer and falls through to the layer underneath (it does what the grey label says).
+- **Empty grey keys** do nothing on this layer.
+- **Orange pills** between two keys are combos: press both keys at the same moment.
 
-**Vim-friendly keys (base layer)**
+This keymap is used on both the Zen V1 and V2 (`corneish_zen_v1_*` / `corneish_zen_v2_*` firmware files; flash the pair matching each keyboard).
 
-- Left edge (home row): tap = Esc, hold = Ctrl.
-- Combos, pressed together: J+K = Esc, K+L = Backspace, S+D = Tab. They only fire when you haven't typed anything in the last 150 ms, so they don't trigger mid-word.
+### Layers at a glance
 
-**COMMANDS: Bluetooth (top row, right hand)**
+| Layer | How to get there | What it's for |
+| --- | --- | --- |
+| DEFAULT | always on | letters, Space, Enter, modifiers |
+| NUMBERS | hold the right **outer** thumb | digits, vim-style arrows, undo/cut/copy/paste/redo |
+| SYMBOL | hold the right **middle** thumb | all the shifted symbols and brackets |
+| COMMANDS | hold **both** right middle + outer thumbs | Bluetooth, media, zoom, bootloader, Studio unlock, jiggler |
+| JIGGLER | on COMMANDS, tap **C** (it stays on); tap **C** again to leave | turning the mouse jiggler on and off |
 
-```
-  Y        U      I      O      P      Bksp
- CLEAR    BT 0   BT 1   BT 2   BT 3   BT 4
-```
+The right thumbs, from the middle of the keyboard outwards: **Enter/Shift**, **SYMBOL**, **NUMBERS**. The left thumbs, from the outside in: **⌥**, **⌘Space**, **Space/⌘**.
 
-The profile number follows your fingers left to right: index finger on U is BT 0. CLEAR forgets the pairing of the *current* profile.
+### DEFAULT (base layer)
 
-**Other COMMANDS keys:** Studio unlock on `'`, zoom out / in on J / K, mute on M, media on thumbs (prev, next, vol-, vol+).
+![DEFAULT layer](img/keymap/default.svg)
+
+| Key | Tap | Hold | Notes |
+| --- | --- | --- | --- |
+| Left edge, home row | Esc | ⌃ Control | Balanced: hold it and press another key to get ⌃+key right away (⌃D, ⌃U, ⌃R…). If you tap it and roll into the next key, you still get Esc. Counts as held after 200 ms. |
+| Left inner thumb | Space | ⌘ Command | Counts as held only after 300 ms, so fast typing always gives spaces. Tap and then hold again within 175 ms to keep repeating spaces instead of holding ⌘. |
+| Right inner thumb | Enter | ⇧ Shift | Same timing as Space. |
+| Left middle thumb | ⌘Space | | Spotlight (or whatever launcher uses ⌘Space). |
+| Left outer thumb | ⌥ Option | | |
+| Bottom corners | ⇧ Shift | | Left and right Shift. |
+| Top corners | Tab, ⌫ Backspace | | |
+
+**Combos** (DEFAULT layer only). Press the two keys at the same moment (within 40 ms of each other). They don't fire if you typed anything in the previous 150 ms, so normal fast typing never triggers them.
+
+| Keys | Gives | Why there |
+| --- | --- | --- |
+| J + K | Esc | Under your resting fingers: leave vim insert mode without reaching. |
+| K + L | ⌫ Backspace | Saves the pinky stretch to the top-right corner. |
+| S + D | Tab | Saves the pinky stretch to the top-left corner. |
+
+### NUMBERS (hold the right outer thumb)
+
+![NUMBERS layer](img/keymap/numbers.svg)
+
+| Keys | Give |
+| --- | --- |
+| Top row Q–P | 1 2 3 4 5 6 7 8 9 0 |
+| H J K L | ← ↓ ↑ → (vim directions) |
+| Z X C V B | ⌘Z undo, ⌘X cut, ⌘C copy, ⌘V paste, ⇧⌘Z redo |
+| Top-right corner | ⌫ Backspace |
+| D F G, N M | nothing |
+
+Everything else (grey) works as on DEFAULT, so you can hold Shift or Esc/Ctrl with the arrows, e.g. ⇧ + arrows to select.
+
+### SYMBOL (hold the right middle thumb)
+
+![SYMBOL layer](img/keymap/symbol.svg)
+
+| Row | Keys → symbols |
+| --- | --- |
+| Top | Q `!` · W `@` · E `#` · R `$` · T `%` · Y `^` · U `&` · I `*` · O `(` · P `)` |
+| Home | G `<` · H `-` · J `=` · K `[` · L `]` · ; `\` · ' `` ` `` |
+| Bottom | B `>` · N `_` · M `+` · , `{` · . `}` · / `\|` · right Shift `~` |
+
+Pairs sit next to each other: `( )` on O P, `[ ]` on K L, `{ }` on , and ., `< >` on G and B. The left home and bottom rows fall through to DEFAULT (letters and modifiers).
+
+### COMMANDS (hold both right middle + outer thumbs)
+
+![COMMANDS layer](img/keymap/commands.svg)
+
+Holding SYMBOL and NUMBERS together switches to COMMANDS automatically. Keys that aren't set here fall through to SYMBOL, then NUMBERS, then DEFAULT; that's why V gives ⌘V (paste) here.
+
+| Key | Does |
+| --- | --- |
+| Y | **BT Clear**: forgets the pairing of the *current* Bluetooth profile |
+| U I O P ⌫ | Switch to Bluetooth profile **0 1 2 3 4** (left to right: index finger on U is profile 0) |
+| R | ⌥⇧0 (an app shortcut) |
+| J / K | ⌘- / ⌘+ (zoom out / in) |
+| M | Mute |
+| Left thumbs | ⏮ previous track, ⏭ next track, volume down |
+| Right inner thumb | Volume up |
+| ' | **Studio unlock** (needed before ZMK Studio can change the keymap) |
+| C | Switch to the **JIGGLER** layer (stays on) |
+| Bottom-left corner | **Bootloader** for the left half (update mode, see below) |
+| Bottom-right corner | **Bootloader** for the right half |
+
+### JIGGLER (on COMMANDS, tap C)
+
+![JIGGLER layer](img/keymap/jiggler.svg)
+
+- **F** turns the mouse jiggler on or off. While on, every 30 seconds it moves the pointer 2 pixels right and straight back, so the computer sees activity but the pointer doesn't drift. It also keeps the keyboard itself from going to sleep.
+- **C** leaves the layer. The jiggler keeps running after you leave, until you come back and press F again.
+- Every other key does nothing here, so you can't type by accident. If the keyboard seems dead, you're probably still on this layer: tap C.
+- While the jiggler runs, the left screen shows **JIGGLER ON** where it normally says LAYERS.
+- To change the timing or distance, edit `interval-ms` and `distance` in the `mjig` block of the keymap.
+
+Full sequence to start it: hold both right middle + outer thumbs, tap **C**, let go, tap **F**, tap **C**.
+
+### Bluetooth profiles
+
+The keyboard remembers up to 5 computers (profiles 0–4). Switch with COMMANDS + U/I/O/P/⌫. To pair a new computer, switch to a free profile (or clear one with COMMANDS + Y) and pair from the computer's Bluetooth settings. The left screen shows the profile number: a plain Bluetooth icon with the number when connected, crossed out when that computer isn't connected, and a "searching" icon when the profile isn't paired yet. With USB plugged in, it types over USB and shows the USB logo.
+
+### Left screen
+
+From top to bottom: battery, connection (USB or Bluetooth profile), and the active layer. The layer name only changes once a layer has stayed on for half a second, so quick NUMBERS/SYMBOL taps don't make the screen redraw. The right half's screen shows the Zen logo.
+
+## Firmware and screen details
 
 **Flashing without the reset button (bootloader keys)**
 
@@ -55,10 +142,6 @@ The bootloader keys put a half into update mode, the same as double-tapping its 
 The right half's key only works while that half is running normal firmware and connected to the left half (the press travels through the left half). If a half is stuck and its reset button is broken, briefly bridging the button's two pads twice (tweezers or a wire) does the same as a double-tap.
 
 **Which firmware is on the right half?** Plug it in over USB. It shows up as `Zen v2 R <commit>` (or `Zen v1 R <commit>`), where `<commit>` is the first 7 characters of the commit CI built it from. Check with `system_profiler SPUSBDataType | grep "Zen v"`. Firmware built before this change shows up as `ZMK Project` instead. If it shows up as a drive, the half is in update mode.
-
-**NUMBERS extras:** arrows on H J K L; undo, cut, copy, paste, redo on Z X C V B.
-
-**JIGGLER:** F turns the mouse jiggler on or off (2 px and back every 30 s). It keeps running after you leave the layer and keeps the keyboard awake while on. While it runs, the "LAYERS" heading on the left screen changes to **JIGGLER ON**.
 
 **Screen:** the layer name on the left screen only changes once a layer has stayed active for half a second, so quick SYMBOL/NUMBERS taps don't make the e-ink redraw (that kept it busy and delayed the battery and connection icons). Change the delay with `CONFIG_ZMK_ZEN_LAYER_STATUS_DELAY_MS` in `config/corneish_zen.conf`.
 
