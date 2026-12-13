@@ -35,7 +35,7 @@
 #include <zmk/event_manager.h>
 #include <zmk/events/activity_state_changed.h>
 
-LOG_MODULE_REGISTER(zen_epd, CONFIG_DISPLAY_LOG_LEVEL);
+LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
 #define WIDTH DT_INST_PROP(0, width)
 #define HEIGHT DT_INST_PROP(0, height)
@@ -120,10 +120,25 @@ static int write_byte(const struct zen_epd_cfg *cfg, uint8_t cmd, uint8_t value)
     return write_cmd(cfg, cmd, &value, 1);
 }
 
-static void busy_wait(const struct zen_epd_cfg *cfg) {
+/* Longest we wait for the panel to report "done". A full refresh takes
+ * about 3.5 s, a partial one about 1.2 s. */
+#define BUSY_TIMEOUT_MS 6000
+
+static bool panel_stuck; /* last wait timed out: reset before the next use */
+
+static int busy_wait(const struct zen_epd_cfg *cfg, const char *what) {
+    int64_t start = k_uptime_get();
+
     while (gpio_pin_get_dt(&cfg->busy) > 0) {
+        if (k_uptime_get() - start > BUSY_TIMEOUT_MS) {
+            LOG_ERR("Panel still busy after %d ms (%s); will reset it", BUSY_TIMEOUT_MS, what);
+            panel_stuck = true;
+            mode = MODE_NONE;
+            return -ETIMEDOUT;
+        }
         k_msleep(1);
     }
+    return 0;
 }
 
 /* Reset and configure the controller for full (OTP) or partial (register
@@ -139,12 +154,17 @@ static int controller_init(const struct device *dev, enum mode new_mode) {
     k_msleep(RESET_DELAY_MS);
     gpio_pin_set_dt(&cfg->reset, 0);
     k_msleep(RESET_DELAY_MS);
-    busy_wait(cfg);
+    panel_stuck = false;
+    if (busy_wait(cfg, "reset")) {
+        return -EIO;
+    }
 
     err |= write_cmd(cfg, CMD_PWR, pwr, sizeof(pwr));
     err |= write_cmd(cfg, CMD_PON, NULL, 0);
     k_msleep(PON_DELAY_MS);
-    busy_wait(cfg);
+    if (busy_wait(cfg, "power on")) {
+        return -EIO;
+    }
 
     err |= write_byte(cfg, CMD_PSR, partial ? PSR_REG : PSR_OTP);
     err |= write_cmd(cfg, CMD_TRES, tres, sizeof(tres));
@@ -179,17 +199,26 @@ static int refresh(const struct device *dev, bool force_full) {
                 (CONFIG_ZEN_EPD_FULL_REFRESH_EVERY > 0 &&
                  partials_since_full >= CONFIG_ZEN_EPD_FULL_REFRESH_EVERY);
 
+    if (panel_stuck) {
+        full = true;
+    }
     dirty = false;
     if (!full && memcmp(frame, shown, FRAME_BYTES) == 0) {
         return 0; /* nothing changed on screen */
     }
 
     enum mode want = full ? MODE_FULL : MODE_PARTIAL;
-    if (mode != want && controller_init(dev, want)) {
+    if ((mode != want || panel_stuck) && controller_init(dev, want)) {
+        dirty = true; /* try again on the next update */
         return -EIO;
     }
 
-    busy_wait(cfg);
+    int64_t start = k_uptime_get();
+
+    if (busy_wait(cfg, "before refresh")) {
+        dirty = true;
+        return -EIO;
+    }
     if (write_cmd(cfg, CMD_DTM1, first_refresh_done ? shown : frame, FRAME_BYTES) ||
         write_cmd(cfg, CMD_DTM2, frame, FRAME_BYTES) || write_cmd(cfg, CMD_DRF, NULL, 0)) {
         LOG_ERR("Refresh failed");
@@ -197,12 +226,15 @@ static int refresh(const struct device *dev, bool force_full) {
         return -EIO;
     }
     k_msleep(1);
-    busy_wait(cfg);
+    if (busy_wait(cfg, full ? "full refresh" : "partial refresh")) {
+        dirty = true;
+        return -EIO;
+    }
 
     memcpy(shown, frame, FRAME_BYTES);
     first_refresh_done = true;
     partials_since_full = full ? 0 : partials_since_full + 1;
-    LOG_DBG("%s refresh", full ? "full" : "partial");
+    LOG_INF("%s refresh: %d ms", full ? "Full" : "Partial", (int)(k_uptime_get() - start));
     return 0;
 }
 

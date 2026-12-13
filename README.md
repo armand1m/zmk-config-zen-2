@@ -68,7 +68,7 @@ The right half's key only works while that half is running normal firmware and c
 
 ## Debugging the screen
 
-`corneish_zen_v2_left_debug` is the normal V2 left firmware plus USB logging. Every 10 seconds it reports how much of the screen's memory pool (LVGL) is in use. To read it, flash it to the left half, plug the left half in over USB, and run `screen /dev/tty.usbmodem* 115200` (quit with Ctrl-A then K). Look for lines like `LVGL heap: 3100 used, 4900 free, 3600 peak (pool 8192)`. A peak near the pool size means the screen is running out of memory.
+`corneish_zen_v2_left_debug` is the normal V2 left firmware plus USB logging. Every 10 seconds it reports how much of the screen's memory pool (LVGL) is in use. To read it, flash it to the left half, plug the left half in over USB, and run `screen /dev/tty.usbmodem* 115200` (quit with Ctrl-A then K). Look for lines like `LVGL heap: 3100 used, 4900 free, 3600 peak (pool 8192)`. A peak near the pool size means the screen is running out of memory. It also logs each screen refresh with how long it took, `Panel still busy … will reset it` if the panel stops responding (the driver then resets it and redraws), and `Display queue blocked for N s` if the screen task itself is stuck.
 
 ## ZMK Studio (live keymap editing)
 
