@@ -7,8 +7,8 @@
  *   CONFIG_ZMK_ZEN_LAYER_STATUS_DELAY_MS. Quick momentary layer taps (thumb
  *   SYMBOL/NUMBERS) don't trigger e-ink refreshes, which used to queue up
  *   and delay the battery and connection icons.
- * - The heading above it reads "LAYERS", or an inverted "JIGGLER ON" while
- *   the mouse jiggler runs.
+ * - The heading above it reads "LAYERS", or "JIGGLER ON" while the mouse
+ *   jiggler runs.
  *
  * All LVGL calls run on the display work queue.
  *
@@ -42,7 +42,6 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 static lv_obj_t *heading;
 static lv_obj_t *layer_label;
 static lv_style_t heading_style;
-static lv_style_t inverted_style;
 static lv_style_t layer_style;
 static atomic_t jiggler_on;
 
@@ -60,11 +59,6 @@ static bool ensure_created(void) {
     lv_style_set_text_font(&heading_style, &lv_font_montserrat_12);
     lv_style_set_text_align(&heading_style, LV_TEXT_ALIGN_CENTER);
     lv_style_set_text_color(&heading_style, lv_color_black());
-
-    lv_style_init(&inverted_style);
-    lv_style_set_bg_color(&inverted_style, lv_color_black());
-    lv_style_set_bg_opa(&inverted_style, LV_OPA_COVER);
-    lv_style_set_text_color(&inverted_style, lv_color_white());
 
     lv_style_init(&layer_style);
     lv_style_set_text_font(&layer_style, &lv_font_montserrat_16);
@@ -121,13 +115,7 @@ static void heading_update(struct k_work *work) {
     }
     shown = on;
 
-    if (on) {
-        lv_label_set_text_static(heading, "JIGGLER ON");
-        lv_obj_add_style(heading, &inverted_style, LV_PART_MAIN);
-    } else {
-        lv_obj_remove_style(heading, &inverted_style, LV_PART_MAIN);
-        lv_label_set_text_static(heading, "LAYERS");
-    }
+    lv_label_set_text_static(heading, on ? "JIGGLER ON" : "LAYERS");
 }
 
 static K_WORK_DELAYABLE_DEFINE(layer_work, layer_update);

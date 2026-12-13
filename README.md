@@ -58,7 +58,7 @@ The right half's key only works while that half is running normal firmware and c
 
 **NUMBERS extras:** arrows on H J K L; undo, cut, copy, paste, redo on Z X C V B.
 
-**JIGGLER:** F turns the mouse jiggler on or off (2 px and back every 30 s). It keeps running after you leave the layer and keeps the keyboard awake while on. While it runs, the "LAYERS" heading on the left screen turns into an inverted **JIGGLER ON**.
+**JIGGLER:** F turns the mouse jiggler on or off (2 px and back every 30 s). It keeps running after you leave the layer and keeps the keyboard awake while on. While it runs, the "LAYERS" heading on the left screen changes to **JIGGLER ON**.
 
 **Screen:** the layer name on the left screen only changes once a layer has stayed active for half a second, so quick SYMBOL/NUMBERS taps don't make the e-ink redraw (that kept it busy and delayed the battery and connection icons). Change the delay with `CONFIG_ZMK_ZEN_LAYER_STATUS_DELAY_MS` in `config/corneish_zen.conf`.
 
